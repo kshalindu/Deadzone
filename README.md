@@ -2,16 +2,26 @@
 
 A mobile-first, wave-survival FPS prototype built with Unity.
 
-## Prototype scope
-- First-person camera and procedural weapon/arms viewmodel
-- Four weapon slots: assault rifle, shotgun, pulse rifle and rocket launcher
-- Wave-based zombie survival with chase and melee attacks
-- Mobile touch controls plus keyboard/mouse controls for editor testing
-- Health, ammo, wave and score HUD
+## Prototype features
+- First-person camera with mobile touch-look and movement
+- Procedural FPS arms with bob, recoil and reload pose
+- Assault rifle, shotgun, pulse rifle and rocket launcher slots
+- Wave-based infected survival, pursuit and melee attacks
+- Health, ammo, score and wave HUD
+- Keyboard/mouse support for editor testing
 
-This first playable prototype uses procedural placeholder geometry and scripted motion. It does not yet contain licensed third-party character models, authored skeletal animations, voice acting, or AAA art assets.
+This is an early playable prototype using procedural placeholder geometry and scripted motion. It does not yet contain third-party realistic character/weapon assets, authored skeletal animations, sound design, or AAA art. Those can be integrated in later passes.
 
-## Build
-The GitHub Actions workflow uses GameCI to build an Android APK. Add a valid Unity license secret named `UNITY_LICENSE` in repository Actions secrets before running it. The build runner also needs Android Build Support.
+## Android build
+The workflow is in `.github/workflows/unity-android.yml` and is manually triggered from the Actions tab.
 
-Open with the Unity version in `ProjectSettings/ProjectVersion.txt`. Main scene: `Assets/Scenes/Main.unity`.
+For Unity Personal, GameCI needs a one-time activated Unity license file and the Unity account credentials stored as repository Actions secrets:
+- `UNITY_LICENSE`: full contents of the `.ulf` license file
+- `UNITY_EMAIL`: Unity account email
+- `UNITY_PASSWORD`: Unity account password
+
+Unity Personal activation requires Unity Hub on a computer. In Unity Hub, sign in, open Preferences/Settings → Licenses, choose Add → Get a free Personal license, then copy the generated `.ulf` file into the `UNITY_LICENSE` secret. GameCI's activation guide: https://game.ci/docs/github/activation/
+
+After adding the secrets, open Actions → DEADZONE Android APK → Run workflow. Download the `DEADZONE-Android-APK` artifact from the completed run.
+
+Open the project with Unity `6000.0.32f1`. Main scene: `Assets/Scenes/Main.unity`.
