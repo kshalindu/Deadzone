@@ -218,13 +218,26 @@ public class PlayerMotor : MonoBehaviour
     private bool fireHeld;
     private readonly int[] mags={30,8,40,4};
     private readonly int[] reserves={180,48,240,20};
+    private readonly int[] savedAmmo={30,8,40,4};
+    private readonly int[] savedReserve={180,48,240,20};
+    private bool weaponReady=false;
     private readonly float[] delays={0.105f,0.65f,0.075f,0.9f};
 
     void Update()
     {
         if(DeadzoneGame.I.gameOver) return;
         shotTimer-=Time.deltaTime;
-        if(reloadTimer>0){reloadTimer-=Time.deltaTime;if(reloadTimer<=0){int need=mags[weapon]-ammo;int take=Mathf.Min(need,reserve);ammo+=take;reserve-=take;}}
+        if(reloadTimer>0)
+        {
+            reloadTimer-=Time.deltaTime;
+            if(reloadTimer<=0)
+            {
+                int need=mags[weapon]-ammo;
+                int take=Mathf.Min(need,reserve);
+                ammo+=take; reserve-=take;
+                savedAmmo[weapon]=ammo; savedReserve[weapon]=reserve;
+            }
+        }
         float mx=Input.GetAxisRaw("Horizontal"), mz=Input.GetAxisRaw("Vertical");
         Vector2 touchMove=Vector2.zero; lookDelta=Vector2.zero;
         for(int i=0;i<Input.touchCount;i++)
@@ -252,6 +265,7 @@ public class PlayerMotor : MonoBehaviour
         transform.Rotate(Vector3.up,lookDelta.x*sens);
         pitch=Mathf.Clamp(pitch-lookDelta.y*sens,-78,78);
         cam.transform.localRotation=Quaternion.Euler(pitch,0,0);
+        cam.fieldOfView=Mathf.Lerp(cam.fieldOfView,aiming?54f:78f,Time.deltaTime*10f);
         float speed=sprinting?7.3f:4.4f;
         Vector3 move=(transform.right*mx+transform.forward*mz);
         if(move.sqrMagnitude>1)move.Normalize();
@@ -266,8 +280,9 @@ public class PlayerMotor : MonoBehaviour
         if(viewmodel)
         {
             Vector3 basePos=new Vector3(0.28f,-0.28f,0.62f);
-            viewmodel.localPosition=basePos+new Vector3(Mathf.Sin(bob)*0.012f,-Mathf.Abs(Mathf.Cos(bob))*0.012f,-recoil*0.12f);
-            viewmodel.localRotation=Quaternion.Euler(recoil*5f,0,Mathf.Sin(bob)*1.2f);
+            float reloadDip=reloadTimer>0?0.18f:0f;
+            viewmodel.localPosition=basePos+new Vector3(Mathf.Sin(bob)*0.012f,-Mathf.Abs(Mathf.Cos(bob))*0.012f-reloadDip,-recoil*0.12f);
+            viewmodel.localRotation=Quaternion.Euler(recoil*5f+(reloadTimer>0?28f:0f),0,Mathf.Sin(bob)*1.2f+(reloadTimer>0?12f:0f));
         }
         if(Input.GetKeyDown(KeyCode.Alpha1))SetWeapon(0);
         if(Input.GetKeyDown(KeyCode.Alpha2))SetWeapon(1);
